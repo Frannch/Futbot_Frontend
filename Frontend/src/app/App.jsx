@@ -1,14 +1,5 @@
 import { useState } from 'react'
-import Registro from '../pages/Registro.jsx'
-import ExploradorLigas from '../pages/ExploradorLigas.jsx'
-import MiClub from '../pages/MiClub.jsx'
-import CrearClub from '../pages/CrearClub.jsx'
-import Login from '../pages/Login.jsx'
-import DesafiosAmistosos from '../pages/Amistosos.jsx'
-import PartidosEnVivo from '../pages/PartidosEnVivo.jsx'
-import CanchaAmistoso from '../pages/CanchaAmistoso.jsx'
-import ReenviarVerificacion from '../pages/ReenviarVerificacion.jsx'
-import VerificacionEmail from '../pages/VerificacionEmail.jsx'
+import AppRoutes from './routes.jsx'
 import { useWebSocket } from '../services/websocket.jsx'
 import { registrarLigaClub } from '../services/ligasClub.js'
 
@@ -38,12 +29,6 @@ function App() {
 				: pantallaGuardada || 'login'
 			: 'login'
 	})
-	const [rutaEspecial, setRutaEspecial] = useState(() => (
-		['/verificacion', '/reenviar-verificacion'].includes(window.location.pathname)
-			? window.location.pathname
-			: null
-	))
-
 	//Liga a la que entramos despues de crearla
 	const [ligaActiva, setLigaActiva] = useState(null)
 	const irAlLobby = (id, nombre, esCreador = false, cantidadEquipos = null) => {
@@ -70,11 +55,6 @@ function App() {
 	}
 
 	const cambiarPantalla = (nuevaPantalla) => {
-		if (rutaEspecial) {
-			window.history.replaceState({}, '', '/')
-			setRutaEspecial(null)
-		}
-
 		if (nuevaPantalla === 'ligas') {
 			setLigaActiva(null)
 		}
@@ -89,68 +69,25 @@ function App() {
 		localStorage.setItem('pantallaActual', nuevaPantalla)
 	}
 
-	if (rutaEspecial === '/verificacion') {
-		return <VerificacionEmail cambiarPantalla={cambiarPantalla} />
-	}
-	if (rutaEspecial === '/reenviar-verificacion') {
-		return <ReenviarVerificacion cambiarPantalla={cambiarPantalla} />
-	}
-
-	/*Si hay un partido activo, mostramos la cancha.
-	  La cancha queda por encima de la pantalla actual.
-	*/
-	if (estadoPartido && partidoVisible && pantalla !== 'login' && pantalla !== 'partidos-en-vivo') {
-		return (
-			<div className="fixed inset-0 z-50 overflow-y-auto">
-				<CanchaAmistoso
-					estado={estadoPartido}
-					finalizado={partidoFinalizado}
-					pausado={partidoPausado}
-					cambiarPantalla={cambiarPantalla}
-					onFinalizar={finalizarPartido}
-					convocatoriaPartido={convocatoriaPartido}
-					jugadoresPartido={jugadoresPartido}
-					comportamientosPartido={comportamientosPartido}
-					onSolicitarCambio={solicitarCambioPartido}
-					onCambiarComportamiento={cambiarComportamientoPartido}
-				/>
-			</div>
-		)
-	}
-
-	if (pantalla === 'login') {
-		return <Login cambiarPantalla={cambiarPantalla} />
-	}
-	if (pantalla === 'reenviar-verificacion') {
-		return <ReenviarVerificacion cambiarPantalla={cambiarPantalla} />
-	}
-	if (pantalla == 'CrearClub'){
-		return <CrearClub cambiarPantalla={cambiarPantalla} cerrarSesion={cerrarSesion}/>
-	}
-	if (pantalla === 'mi-club') {
-		return <MiClub cambiarPantalla={cambiarPantalla} cerrarSesion={cerrarSesion} />
-	}
-	if (pantalla === 'amistosos') {
-		return <DesafiosAmistosos cambiarPantalla={cambiarPantalla} cerrarSesion={cerrarSesion} />
-	}
-
-	if (pantalla === 'ligas' || pantalla === 'lobby') {
-		return (
-			<ExploradorLigas
-				irAlLobby={irAlLobby}
-				ligaActiva={ligaActiva}
-				irALogin={() => cambiarPantalla('login')}
-				cambiarPantalla={cambiarPantalla}
-				cerrarSesion={cerrarSesion}
-			/>
-		)
-	}
-
-	if (pantalla === 'partidos-en-vivo') {
-		return <PartidosEnVivo cambiarPantalla={cambiarPantalla} cerrarSesion={cerrarSesion} />
-	}
-
-	return <Registro cambiarPantalla={cambiarPantalla} />
+	return (
+		<AppRoutes
+			pantalla={pantalla}
+			cambiarPantalla={cambiarPantalla}
+			cerrarSesion={cerrarSesion}
+			ligaActiva={ligaActiva}
+			irAlLobby={irAlLobby}
+			estadoPartido={estadoPartido}
+			partidoVisible={partidoVisible}
+			partidoFinalizado={partidoFinalizado}
+			partidoPausado={partidoPausado}
+			finalizarPartido={finalizarPartido}
+			convocatoriaPartido={convocatoriaPartido}
+			jugadoresPartido={jugadoresPartido}
+			comportamientosPartido={comportamientosPartido}
+			solicitarCambioPartido={solicitarCambioPartido}
+			cambiarComportamientoPartido={cambiarComportamientoPartido}
+		/>
+	)
 }
 
 export default App
