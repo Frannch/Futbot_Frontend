@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import SelectorConvocatoria from '../components/layout/SelectorAmistoso.jsx';
 import Temporizador from '../components/layout/Timer.jsx';
 import { crearSocket } from '../core/api/socketClient.js';
+import SocketContext from '../core/context/socketContext.js';
 import {
   aceptarAmistoso,
   obtenerComportamientos,
@@ -16,9 +17,7 @@ import {
 } from './partidos.js';
 import { combinarPelota } from './partidosEnVivo.js';
 
-// Crear el contexto y el hook personalizado
-const WebSocketContext = createContext(null);
-export const useWebSocket = () => useContext(WebSocketContext);
+export { useWebSocket } from '../core/context/socketContext.js';
 
 // cuanto esperamos antes de reintentar si se cae la conexion
 const DEMORA_RECONEXION = 3000;
@@ -664,7 +663,7 @@ export const WebSocketProvider = ({ children, pantallaActual }) => {
     : invitacion?.mensaje || '';
 
   return (
-    <WebSocketContext.Provider
+    <SocketContext.Provider
       value={{
         ws,
         conectarWebSocket,
@@ -741,6 +740,6 @@ export const WebSocketProvider = ({ children, pantallaActual }) => {
         nombreClubDesafiado={nombreRetador}
         alEnviar={confirmarAceptacion}
       />
-    </WebSocketContext.Provider>
+    </SocketContext.Provider>
   );
 };
