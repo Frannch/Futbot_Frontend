@@ -7,7 +7,7 @@ import CancelarLiga from './CancelarLiga';
 import CambiarAlineacion from './CambiarAlineacion';
 import useWebSocketLigas from '../../hooks/useWebSocketLigas';
 import { obtenerLobbyLiga } from '../../services/ligas';
-import { adaptarFixture } from '../../utils/fixture';
+import { adaptarFixture } from '../../core/utils/fixture.js';
 
 function LobbyLiga({ liga, cambiarPantalla }) {
   const { ligas } = useWebSocketLigas(liga?.id);
