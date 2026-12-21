@@ -1,9 +1,16 @@
 import { useState } from 'react'
 import AppRoutes from './routes.jsx'
+import useAuth from '../core/hooks/useAuth.js'
 import { useWebSocket } from '../services/websocket.jsx'
 import { registrarLigaClub } from '../services/ligasClub.js'
 
 function App() {
+	const {
+		token,
+		userId,
+		clubId,
+		cerrarSesion: limpiarSesion,
+	} = useAuth()
 	const {
 		desconectarWebSocket,
 		estadoPartido,
@@ -17,11 +24,9 @@ function App() {
 		solicitarCambioPartido,
 		cambiarComportamientoPartido,
 	} = useWebSocket()
-	// const { desconectarWebSocket } = useWebSocket()
 
 	const [pantalla, setPantalla] = useState(() => {
-		const tieneSesion = localStorage.getItem('token') && localStorage.getItem('userId')
-		const clubId = localStorage.getItem('clubId')
+		const tieneSesion = token && userId
 		const pantallaGuardada = localStorage.getItem('pantallaActual')
 		return tieneSesion
 			? clubId || pantallaGuardada === 'miClub'
@@ -47,9 +52,7 @@ function App() {
 
 	const cerrarSesion = () => {
 		desconectarWebSocket()
-		localStorage.removeItem('token')
-		localStorage.removeItem('userId')
-		localStorage.removeItem('clubId')
+		limpiarSesion()
 		localStorage.removeItem('pantallaActual')
 		setPantalla('login')
 	}

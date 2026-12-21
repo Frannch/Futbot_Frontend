@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import Header from '../components/layout/Header';
 import InputTexto from '../components/ui/Input.jsx';
 import BotonPrimario from '../components/ui/Button.jsx';
+import useAuth from '../core/hooks/useAuth.js';
 import { useWebSocket } from '../services/websocket.jsx';
 
 function Login({ cambiarPantalla }) {
@@ -18,6 +19,7 @@ function Login({ cambiarPantalla }) {
 
   // Websocket
   const { conectarWebSocket } = useWebSocket() || {};
+  const { iniciarSesion } = useAuth();
 
   const errores = useMemo(() => ({
     username: username && !/^[a-zA-Z0-9]+$/.test(username)
@@ -75,13 +77,7 @@ function Login({ cambiarPantalla }) {
           return;
         }
 
-        localStorage.setItem('token', token);
-        localStorage.setItem('userId', userId);
-        if (data.tiene_club == null) {
-          localStorage.removeItem('clubId');
-        } else {
-          localStorage.setItem('clubId', String(data.tiene_club));
-        }
+        iniciarSesion({ token, userId, clubId: data.tiene_club });
 
         conectarWebSocket?.(userId, token);
         

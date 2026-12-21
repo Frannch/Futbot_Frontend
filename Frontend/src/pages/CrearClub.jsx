@@ -3,8 +3,10 @@ import Header from '../components/layout/Header';
 import InputTexto from '../components/ui/Input';
 import BotonPrimario from '../components/ui/Button';
 import VisualizadorEscudo from '../components/layout/VisualizadorEscudo';
+import useAuth from '../core/hooks/useAuth.js';
 
 function FundarClub({ cambiarPantalla, cerrarSesion }) {
+  const { token, actualizarClubId } = useAuth();
   const [nombreClub, setNombreClub] = useState('');
   const [archivoEscudo, setArchivoEscudo] = useState(null);
   const [vistaPrevia, setVistaPrevia] = useState('');
@@ -50,7 +52,6 @@ function FundarClub({ cambiarPantalla, cerrarSesion }) {
       return;
     }
 
-    const token = localStorage.getItem('token');
     if (!token) {
       setMensajeError('No se encontró el token de autenticación. Inicia sesión nuevamente.');
       return;
@@ -77,7 +78,7 @@ function FundarClub({ cambiarPantalla, cerrarSesion }) {
       if (respuesta.status === 201) {
         const clubId = data.id_club ?? data.club_id ?? data.id;
         if (clubId != null) {
-          localStorage.setItem('clubId', String(clubId));
+          actualizarClubId(clubId);
         }
         setMensajeExito(data.mensaje || 'Club creado correctamente.');
         setTimeout(() => {

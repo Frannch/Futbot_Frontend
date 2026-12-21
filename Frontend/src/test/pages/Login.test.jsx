@@ -1,6 +1,15 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Login from '../../pages/Login';
+import { AuthProvider } from '../../core/context/authContext.js';
+
+function renderLogin(props = {}) {
+  return render(
+    <AuthProvider>
+      <Login {...props} />
+    </AuthProvider>,
+  );
+}
 
 // contexto falso del websocket, porque montamos el login sin la app alrededor
 vi.mock('../../services/websocket.jsx', () => ({
@@ -45,7 +54,7 @@ describe('Login', () => {
     });
 
     const cambiarPantalla = vi.fn();
-    render(<Login cambiarPantalla={cambiarPantalla} />);
+    renderLogin({ cambiarPantalla });
 
     fireEvent.change(screen.getByLabelText('Nombre de Usuario'), {
       target: { value: datosLogin.username },
@@ -82,7 +91,7 @@ describe('Login', () => {
     });
 
     const cambiarPantalla = vi.fn();
-    render(<Login cambiarPantalla={cambiarPantalla} />);
+    renderLogin({ cambiarPantalla });
     completarFormulario();
 
     await waitFor(() => expect(cambiarPantalla).toHaveBeenCalledWith('mi-club'));
@@ -90,7 +99,7 @@ describe('Login', () => {
   });
 
   it('mantiene deshabilitado el botón con una contraseña menor a 8 caracteres', () => {
-    render(<Login />);
+    renderLogin();
 
     fireEvent.change(screen.getByLabelText('Nombre de Usuario'), {
       target: { value: datosLogin.username },
@@ -108,7 +117,7 @@ describe('Login', () => {
       json: async () => ({ error: 'Debes ingresar todos los datos.' }),
     });
 
-    render(<Login />);
+    renderLogin();
     completarFormulario();
 
     expect(await screen.findByText('Debes ingresar todos los datos.')).toBeInTheDocument();
@@ -121,7 +130,7 @@ describe('Login', () => {
       json: async () => ({ error: 'El usuario o la contraseña son incorrectos.' }),
     });
 
-    render(<Login />);
+    renderLogin();
     completarFormulario();
 
     expect(await screen.findByText('El usuario o la contraseña son incorrectos.')).toBeInTheDocument();
@@ -135,7 +144,7 @@ describe('Login', () => {
     });
     const cambiarPantalla = vi.fn();
 
-    render(<Login cambiarPantalla={cambiarPantalla} />);
+    renderLogin({ cambiarPantalla });
     completarFormulario();
 
     expect(await screen.findByText('Debes verificar tu correo antes de iniciar sesión.')).toBeInTheDocument();

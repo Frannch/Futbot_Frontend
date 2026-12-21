@@ -1,8 +1,17 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../app/App.jsx';
+import { AuthProvider } from '../../core/context/authContext.js';
 
 const desconectarWebSocket = vi.fn();
+
+function renderApp() {
+  return render(
+    <AuthProvider>
+      <App />
+    </AuthProvider>,
+  );
+}
 
 vi.mock('../../services/websocket.jsx', () => ({
   useWebSocket: () => ({ desconectarWebSocket }),
@@ -70,7 +79,7 @@ describe('App', () => {
   });
 
   it('muestra login cuando no existe una sesión guardada', () => {
-    render(<App />);
+    renderApp();
 
     expect(screen.getByRole('button', { name: 'Pantalla de login' })).toBeInTheDocument();
   });
@@ -78,7 +87,7 @@ describe('App', () => {
   it('muestra la vista de verificación desde su ruta directa', () => {
     window.history.replaceState({}, '', '/verificacion?estado=ok');
 
-    render(<App />);
+    renderApp();
 
     expect(screen.getByText('Correo verificado')).toBeInTheDocument();
     window.history.replaceState({}, '', '/');
@@ -87,7 +96,7 @@ describe('App', () => {
   it('vuelve al login desde la ruta directa de reenvío de verificación', () => {
     window.history.replaceState({}, '', '/reenviar-verificacion');
 
-    render(<App />);
+    renderApp();
     fireEvent.click(screen.getByRole('button', { name: 'Volver a iniciar sesión' }));
 
     expect(window.location.pathname).toBe('/');
@@ -100,7 +109,7 @@ describe('App', () => {
     localStorage.setItem('clubId', '10');
     localStorage.setItem('pantallaActual', 'CrearClub');
 
-    render(<App />);
+    renderApp();
 
     expect(screen.getByText('Pantalla de mi club')).toBeInTheDocument();
   });
@@ -110,7 +119,7 @@ describe('App', () => {
     localStorage.setItem('userId', 'usuario-1');
     localStorage.setItem('pantallaActual', 'miClub');
 
-    render(<App />);
+    renderApp();
 
     expect(screen.getByText('Pantalla de mi club')).toBeInTheDocument();
   });
@@ -121,7 +130,7 @@ describe('App', () => {
     localStorage.setItem('clubId', '10');
     localStorage.setItem('pantallaActual', 'mi-club');
 
-    render(<App />);
+    renderApp();
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
 
     expect(desconectarWebSocket).toHaveBeenCalledTimes(1);
@@ -145,7 +154,7 @@ describe('App', () => {
       localStorage.setItem('token', 'token-de-prueba');
       localStorage.setItem('userId', 'usuario-1');
       localStorage.setItem('pantallaActual', pantalla);
-      const { unmount } = render(<App />);
+      const { unmount } = renderApp();
       expect(screen.getByText(texto)).toBeInTheDocument();
       unmount();
     });
@@ -157,7 +166,7 @@ describe('App', () => {
     localStorage.setItem('userId', 'usuario-1');
     localStorage.setItem('pantallaActual', 'partidos-en-vivo');
 
-    render(<App />);
+    renderApp();
 
     expect(screen.getByTestId('partidos-en-vivo-real')).toHaveTextContent(
       'Partidos en Vivo actualizado',
@@ -165,7 +174,7 @@ describe('App', () => {
   });
 
   it('permite navegar desde login y persiste la pantalla seleccionada', () => {
-    render(<App />);
+    renderApp();
 
     fireEvent.click(screen.getByRole('button', { name: 'Pantalla de login' }));
 
@@ -178,7 +187,7 @@ describe('App', () => {
     localStorage.setItem('userId', 'usuario-1');
     localStorage.setItem('pantallaActual', 'ligas');
 
-    render(<App />);
+    renderApp();
     fireEvent.click(screen.getByRole('button', { name: 'Simular creación de liga' }));
 
     const ligaActiva = JSON.parse(screen.getByTestId('liga-activa').textContent);

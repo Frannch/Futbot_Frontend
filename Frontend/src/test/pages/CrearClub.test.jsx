@@ -1,6 +1,15 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FundarClub from '../../pages/CrearClub';
+import { AuthProvider } from '../../core/context/authContext.js';
+
+function renderFundarClub() {
+  return render(
+    <AuthProvider>
+      <FundarClub />
+    </AuthProvider>,
+  );
+}
 
 function completarNombre() {
   fireEvent.change(screen.getByLabelText('Nombre Oficial'), {
@@ -32,7 +41,7 @@ describe('FundarClub', () => {
   });
 
   it('deshabilita el botón cuando faltan el nombre o el escudo', () => {
-    render(<FundarClub />);
+    renderFundarClub();
 
     expect(screen.getByRole('button', { name: 'FUNDAR CLUB' })).toBeDisabled();
 
@@ -44,13 +53,13 @@ describe('FundarClub', () => {
   });
 
   it('limita el nombre del club a 20 caracteres', () => {
-    render(<FundarClub />);
+    renderFundarClub();
 
     expect(screen.getByLabelText('Nombre Oficial')).toHaveAttribute('maxLength', '20');
   });
 
   it('rechaza archivos que no son JPG', () => {
-    render(<FundarClub />);
+    renderFundarClub();
     const selectorArchivo = document.querySelector('input[type="file"]');
     const archivoPng = new File(['contenido'], 'escudo.png', { type: 'image/png' });
 
@@ -65,7 +74,7 @@ describe('FundarClub', () => {
       createObjectURL: vi.fn(() => 'blob:escudo'),
       revokeObjectURL: vi.fn(),
     });
-    render(<FundarClub />);
+    renderFundarClub();
     completarNombre();
     const archivoJpg = new File(['contenido'], 'escudo.jpg', { type: 'image/jpeg' });
 
@@ -83,7 +92,7 @@ describe('FundarClub', () => {
       status: 201,
       json: async () => ({ id_club: 7, mensaje: 'Club creado exitosamente.' }),
     });
-    render(<FundarClub />);
+    renderFundarClub();
     completarNombre();
     completarArchivo();
     fireEvent.click(screen.getByRole('button', { name: 'FUNDAR CLUB' }));
@@ -110,7 +119,7 @@ describe('FundarClub', () => {
       status: 201,
       json: async () => ({ id_club: 7 }),
     });
-    render(<FundarClub />);
+    renderFundarClub();
     completarNombre();
     completarArchivo();
     fireEvent.click(screen.getByRole('button', { name: 'FUNDAR CLUB' }));
@@ -125,7 +134,7 @@ describe('FundarClub', () => {
       status: 403,
       json: async () => ({ error: 'Acceso denegado.' }),
     });
-    render(<FundarClub />);
+    renderFundarClub();
     completarNombre();
     completarArchivo();
     fireEvent.click(screen.getByRole('button', { name: 'FUNDAR CLUB' }));
@@ -139,7 +148,7 @@ describe('FundarClub', () => {
       status: 409,
       json: async () => ({ error: 'El nombre del club ya está en uso.' }),
     });
-    render(<FundarClub />);
+    renderFundarClub();
     completarNombre();
     completarArchivo();
     fireEvent.click(screen.getByRole('button', { name: 'FUNDAR CLUB' }));

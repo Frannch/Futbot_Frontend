@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
 import App from './App.jsx'
+import { AuthProvider } from '../core/context/authContext.js'
 import { WebSocketProvider } from '../services/websocket.jsx'
 import Amistosos from '../pages/Amistosos.jsx'
 import TemporizadorDemo from '../pages/TemporizadorDemo.jsx'
@@ -11,11 +12,13 @@ const demo = new URLSearchParams(window.location.search).get('demo')
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <WebSocketProvider>
-      {demo === 'amistosos' ? <Amistosos /> : null}
-      {demo === 'temporizador' ? <TemporizadorDemo /> : null}
-      {demo === 'selector' ? <SelectorAmistosoDemo /> : null}
-      {!demo ? <App /> : null}
-    </WebSocketProvider>
+    <AuthProvider>
+      <WebSocketProvider>
+        {demo === 'amistosos' ? <Amistosos /> : null}
+        {demo === 'temporizador' ? <TemporizadorDemo /> : null}
+        {demo === 'selector' ? <SelectorAmistosoDemo /> : null}
+        {!demo ? <App /> : null}
+      </WebSocketProvider>
+    </AuthProvider>
   </StrictMode>,
 )
