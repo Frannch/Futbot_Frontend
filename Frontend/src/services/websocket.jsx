@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useRef } from 'react';
 import SelectorConvocatoria from '../components/layout/SelectorAmistoso.jsx';
 import Temporizador from '../components/layout/Timer.jsx';
+import { crearSocket } from '../core/api/socketClient.js';
 import {
   aceptarAmistoso,
   obtenerComportamientos,
@@ -334,9 +335,7 @@ export const WebSocketProvider = ({ children, pantallaActual }) => {
 
     credencialesRef.current = { userId, token };
 
-    const socket = new WebSocket(
-      `ws://localhost:8000/ws/${userId}?token=${encodeURIComponent(token)}`
-    );
+    const socket = crearSocket(`/ws/${userId}`, { token });
 
     socket.onopen = () => {
       console.log("WebSocket conectado y esperando eventos");
