@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Header from '../components/layout/Header.jsx';
-import AmistososNav from '../components/layout/AmistososNav.jsx';
-import SelectorConvocatoria from '../components/layout/SelectorAmistoso.jsx';
-import Temporizador from '../components/layout/Timer.jsx';
-import { useWebSocket } from '../services/websocket.jsx';
+import Header from '../../../components/layout/Header.jsx';
+import AmistososNav from '../../../components/layout/AmistososNav.jsx';
+import SelectorConvocatoria from '../../../components/layout/SelectorAmistoso.jsx';
+import Temporizador from '../../../components/layout/Timer.jsx';
+import { useWebSocket } from '../../../services/websocket.jsx';
 import {
   obtenerClubes,
   obtenerComportamientos,
@@ -11,7 +11,7 @@ import {
   obtenerJugadores,
   normalizarLogo,
   solicitarAmistoso
-} from '../services/clubes.js';
+} from '../../../services/clubes.js';
 
 export default function DesafiosAmistosos({ cambiarPantalla, cerrarSesion }) {
   const {

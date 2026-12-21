@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Amistosos from '../../pages/Amistosos.jsx';
+import Amistosos from '../../features/amistosos/pages/AmistososPage.jsx';
 import {
   obtenerClubes,
   obtenerComportamientos,

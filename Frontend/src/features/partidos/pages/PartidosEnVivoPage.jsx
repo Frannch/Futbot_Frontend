@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import Header from '../components/layout/Header.jsx';
-import CanchaLiga from './CanchaLiga.jsx';
-import { crearServicioPartidosEnVivo } from '../services/partidosEnVivo.js';
+import Header from '../../../components/layout/Header.jsx';
+import CanchaLiga from './CanchaLigaPage.jsx';
+import { crearServicioPartidosEnVivo } from '../../../services/partidosEnVivo.js';
 import {
   cambiarComportamientoJugador,
   solicitarCambioPartido,
-} from '../services/partidos.js';
-import { useWebSocket } from '../services/websocket.jsx';
-import { obtenerDatosDireccionLiga } from '../services/ligas.js';
+} from '../../../services/partidos.js';
+import { useWebSocket } from '../../../services/websocket.jsx';
+import { obtenerDatosDireccionLiga } from '../../../services/ligas.js';
 
 const CAMPOS_ID_USUARIO = ['id_usuario', 'usuario_id', 'user_id', 'idUser'];
 const CAMPOS_ID_JUGADOR = ['id_jugador', 'jugador_id', 'player_id'];

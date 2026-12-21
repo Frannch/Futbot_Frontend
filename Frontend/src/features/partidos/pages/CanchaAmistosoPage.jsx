@@ -1,4 +1,4 @@
-import Cancha from './Cancha.jsx';
+import Cancha from './CanchaPage.jsx';
 
 function CanchaAmistoso({
   estado,

@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import SelectorConvocatoria from '../components/layout/SelectorAmistoso.jsx';
+import SelectorConvocatoria from '../../../components/layout/SelectorAmistoso.jsx';
 import {
   clubesMock,
   comportamientosMock,
   jugadoresMock
-} from '../mocks/selectorAmistosoMock.js';
+} from '../../../mocks/selectorAmistosoMock.js';
 
 function SelectorAmistosoDemo() {
   const [clubSeleccionado, setClubSeleccionado] = useState(null);

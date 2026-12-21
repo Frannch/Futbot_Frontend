@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import FakeWebSocket from '../../mocks/FakeWebSocket.js';
-import PartidosEnVivo, { usuarioParticipaEnPartido } from '../../pages/PartidosEnVivo.jsx';
+import PartidosEnVivo, { usuarioParticipaEnPartido } from '../../features/partidos/pages/PartidosEnVivoPage.jsx';
 
 const { obtenerDatosDireccionLigaMock } = vi.hoisted(() => ({
   obtenerDatosDireccionLigaMock: vi.fn(),

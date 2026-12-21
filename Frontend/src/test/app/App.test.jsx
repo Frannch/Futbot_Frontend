@@ -17,13 +17,13 @@ vi.mock('../../services/websocket.jsx', () => ({
   useWebSocket: () => ({ desconectarWebSocket }),
 }));
 
-vi.mock('../../pages/Login.jsx', () => ({
+vi.mock('../../features/auth/pages/LoginPage.jsx', () => ({
   default: ({ cambiarPantalla }) => (
     <button onClick={() => cambiarPantalla('amistosos')}>Pantalla de login</button>
   ),
 }));
 
-vi.mock('../../pages/MiClub.jsx', () => ({
+vi.mock('../../features/club/pages/MiClubPage.jsx', () => ({
   default: ({ cerrarSesion }) => (
     <>
       <p>Pantalla de mi club</p>
@@ -32,17 +32,17 @@ vi.mock('../../pages/MiClub.jsx', () => ({
   ),
 }));
 
-vi.mock('../../pages/Amistosos.jsx', () => ({
+vi.mock('../../features/amistosos/pages/AmistososPage.jsx', () => ({
   default: ({ cerrarSesion }) => (
     <button onClick={cerrarSesion}>Pantalla de amistosos</button>
   ),
 }));
 
-vi.mock('../../pages/Cancha.jsx', () => ({
+vi.mock('../../features/partidos/pages/CanchaPage.jsx', () => ({
   default: () => <p>Pantalla de cancha</p>,
 }));
 
-vi.mock('../../pages/ExploradorLigas.jsx', () => ({
+vi.mock('../../features/ligas/pages/ExploradorLigasPage.jsx', () => ({
   default: ({ irAlLobby, ligaActiva }) => (
     <>
       <p>Pantalla de ligas</p>
@@ -54,17 +54,17 @@ vi.mock('../../pages/ExploradorLigas.jsx', () => ({
   ),
 }));
 
-vi.mock('../../pages/CrearClub.jsx', () => ({
+vi.mock('../../features/club/pages/CrearClubPage.jsx', () => ({
   default: ({ cerrarSesion }) => (
     <button onClick={cerrarSesion}>Pantalla de crear club</button>
   ),
 }));
 
-vi.mock('../../pages/Registro.jsx', () => ({
+vi.mock('../../features/auth/pages/RegistroPage.jsx', () => ({
   default: () => <p>Pantalla de registro</p>,
 }));
 
-vi.mock('../../pages/PartidosEnVivo.jsx', () => ({
+vi.mock('../../features/partidos/pages/PartidosEnVivoPage.jsx', () => ({
   default: () => <p data-testid="partidos-en-vivo-real">Partidos en Vivo actualizado</p>,
 }));
 

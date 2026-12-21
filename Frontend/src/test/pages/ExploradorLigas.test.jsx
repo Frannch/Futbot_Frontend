@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import ExploradorLigas from '../../pages/ExploradorLigas.jsx';
+import ExploradorLigas from '../../features/ligas/pages/ExploradorLigasPage.jsx';
 
 vi.mock('../../components/layout/Header.jsx', () => ({
   default: ({ onCambiarPantalla }) => (

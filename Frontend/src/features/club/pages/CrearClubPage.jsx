@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import Header from '../components/layout/Header';
-import InputTexto from '../components/ui/Input';
-import BotonPrimario from '../components/ui/Button';
-import VisualizadorEscudo from '../components/layout/VisualizadorEscudo';
-import useAuth from '../core/hooks/useAuth.js';
+import Header from '../../../components/layout/Header';
+import InputTexto from '../../../components/ui/Input';
+import BotonPrimario from '../../../components/ui/Button';
+import VisualizadorEscudo from '../../../components/layout/VisualizadorEscudo';
+import useAuth from '../../../core/hooks/useAuth.js';
 
 function FundarClub({ cambiarPantalla, cerrarSesion }) {
   const { token, actualizarClubId } = useAuth();

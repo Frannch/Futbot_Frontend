@@ -4,9 +4,9 @@ import '../index.css'
 import App from './App.jsx'
 import { AuthProvider } from '../core/context/authContext.js'
 import { WebSocketProvider } from '../services/websocket.jsx'
-import Amistosos from '../pages/Amistosos.jsx'
-import TemporizadorDemo from '../pages/TemporizadorDemo.jsx'
-import SelectorAmistosoDemo from '../pages/SelectorAmistosoDemo.jsx'
+import Amistosos from '../features/amistosos/pages/AmistososPage.jsx'
+import TemporizadorDemo from '../features/amistosos/pages/TemporizadorDemo.jsx'
+import SelectorAmistosoDemo from '../features/amistosos/pages/SelectorAmistosoDemo.jsx'
 
 const demo = new URLSearchParams(window.location.search).get('demo')
 
