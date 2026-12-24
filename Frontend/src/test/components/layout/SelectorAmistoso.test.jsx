@@ -88,6 +88,34 @@ describe('SelectorConvocatoria', () => {
     expect(screen.getByRole('button', { name: 'Enviar desafío' })).toBeDisabled();
   });
 
+  it('completa aleatoriamente toda la convocatoria amistosa', () => {
+    const alCambiar = vi.fn();
+    render(
+      <SelectorConvocatoria
+        jugadores={jugadores}
+        comportamientos={comportamientos}
+        alCambiar={alCambiar}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Completar aleatoriamente' }));
+
+    const convocatoria = alCambiar.mock.lastCall[0];
+    const convocados = convocatoria.jugadores_convocados;
+    const titulares = convocados.filter((jugador) => jugador.rol === 'titular');
+    const suplentes = convocados.filter((jugador) => jugador.rol === 'suplente');
+
+    expect([1, 2, 3]).toContain(convocatoria.formacion_tactica);
+    expect(convocados).toHaveLength(6);
+    expect(new Set(convocados.map(({ id_jugador }) => id_jugador)).size).toBe(6);
+    expect(titulares).toHaveLength(3);
+    expect(titulares.every(({ comportamiento }) => (
+      comportamientos.some((opcion) => opcion.nombre === comportamiento)
+    ))).toBe(true);
+    expect(suplentes).toHaveLength(3);
+    expect(suplentes.every(({ comportamiento }) => comportamiento === null)).toBe(true);
+  });
+
   it('envía al endpoint el payload con seis jugadores, roles y formación numérica', async () => {
     fetch.mockResolvedValue({
       status: 200,

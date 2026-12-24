@@ -10,6 +10,7 @@ const { actualizarPerfilMock, obtenerPerfilMock } = vi.hoisted(() => ({
 vi.mock('../../../services/perfilService.js', () => ({
   actualizarPerfil: actualizarPerfilMock,
   obtenerPerfil: obtenerPerfilMock,
+  BACKEND_ORIGIN: 'http://127.0.0.1:8000',
   obtenerIdUsuarioActual: () => '8',
   obtenerTokenUsuarioActual: () => 'token-prueba',
   PERFIL_MOCK_ACTIVO: false,
@@ -37,6 +38,7 @@ describe('MiPerfil', () => {
 
     render(<MiPerfil esModal={false} abierto />);
 
+    expect(await screen.findByLabelText('Inicial de nombre-anterior')).toHaveTextContent('N');
     fireEvent.click(await screen.findByRole('button', { name: 'Editar Perfil' }));
     fireEvent.change(screen.getByLabelText('Nombre de Usuario'), {
       target: { value: 'nombre-nuevo' },
@@ -86,5 +88,50 @@ describe('MiPerfil', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Editar Perfil' }));
     expect(screen.getByLabelText('Nombre de Usuario')).toHaveValue('nombre-anterior');
     expect(screen.getByLabelText('Correo Electrónico')).toHaveValue('anterior@example.com');
+  });
+
+  it('carga la foto de perfil desde el origen del backend', async () => {
+    obtenerPerfilMock.mockResolvedValue({
+      id: 8,
+      username: 'nahuel',
+      email: 'nahuel@example.com',
+      club_photo: '/static/uploads/escudo.jpg',
+    });
+
+    render(<MiPerfil esModal={false} abierto />);
+
+    expect(await screen.findByAltText('Foto de nahuel')).toHaveAttribute(
+      'src',
+      'http://127.0.0.1:8000/static/uploads/escudo.jpg',
+    );
+  });
+
+  it('muestra la inicial si la foto de perfil no carga', async () => {
+    obtenerPerfilMock.mockResolvedValue({
+      id: 8,
+      username: 'nahuel',
+      email: 'nahuel@example.com',
+      club_photo: '/static/uploads/escudo-inexistente.jpg',
+    });
+
+    render(<MiPerfil esModal={false} abierto />);
+
+    fireEvent.error(await screen.findByAltText('Foto de nahuel'));
+
+    expect(screen.getByLabelText('Inicial de nahuel')).toHaveTextContent('N');
+  });
+
+  it('muestra la inicial cuando club_photo es null', async () => {
+    obtenerPerfilMock.mockResolvedValue({
+      id: 8,
+      username: 'nahuel',
+      email: 'nahuel@example.com',
+      club_photo: null,
+      avatar_url: '/static/uploads/avatar-antiguo.jpg',
+    });
+
+    render(<MiPerfil esModal={false} abierto />);
+
+    expect(await screen.findByLabelText('Inicial de nahuel')).toHaveTextContent('N');
   });
 });

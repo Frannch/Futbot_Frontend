@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { generarConvocatoriaAleatoria } from '../../core/utils/convocatoria.js';
 
 // codigos de formacion (formacion_tactica es un int)
 export const FORMACIONES = [
@@ -105,6 +106,16 @@ function SelectorConvocatoria({
     emitir(titulares, nuevos, formacion);
   };
 
+  const completarAleatoriamente = () => {
+    const aleatoria = generarConvocatoriaAleatoria(jugadores, comportamientos, FORMACIONES);
+    if (!aleatoria) return;
+
+    setFormacion(aleatoria.formacion);
+    setTitulares(aleatoria.titulares);
+    setSuplentes(aleatoria.suplentes);
+    emitir(aleatoria.titulares, aleatoria.suplentes, aleatoria.formacion);
+  };
+
     //Jugadores que ya estan puestos en algun lugar de la convocatoria
   const elegidos = new Set(
     [...titulares.map((t) => t.id_jugador), ...suplentes].filter(Boolean)
@@ -147,6 +158,16 @@ function SelectorConvocatoria({
             <option key={f.valor} value={f.valor}>{f.etiqueta}</option>
           ))}
         </select>
+      </div>
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={completarAleatoriamente}
+          disabled={comportamientos.length === 0}
+          className="rounded border border-green-400 px-4 py-2 text-sm font-semibold text-green-300 transition-colors hover:bg-green-400 hover:text-[#0d1b13] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Completar aleatoriamente
+        </button>
       </div>
 
       {/* los 3 titulares, cada uno con su comportamiento */}

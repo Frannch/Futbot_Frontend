@@ -1,6 +1,6 @@
 // Estructura de los mensajes que se envían desde el servidor al cliente durante un partido en tiempo real por websocket
 /**
- * @typedef {{ id: number, nombre: string }} ClubPartido
+ * @typedef {{ id: number, nombre: string, escudo: string }} ClubPartido
  * @typedef {{ x: number, y: number, vx?: number, vy?: number }} PelotaPartido
  * @typedef {{ id: number, nombre: string, equipo: number, x: number, y: number, cooldown_pateo?: number }} JugadorPartido
  * @typedef {{

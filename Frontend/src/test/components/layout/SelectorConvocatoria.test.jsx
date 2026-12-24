@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import SelectorConvocatoria from '../../../components/layout/SelectorConvocatoria';
+import SelectorConvocatoria, { FORMACIONES } from '../../../components/layout/SelectorConvocatoria';
 
 const jugadores = Array.from({ length: 8 }, (_, i) => ({
   id_jugador: i + 1,
@@ -65,6 +65,35 @@ describe('SelectorConvocatoria', () => {
     expect(titulares.every((j) => j.comportamiento)).toBe(true);
     expect(suplentes).toHaveLength(3);
     expect(suplentes.every((j) => j.comportamiento === undefined)).toBe(true);
+  });
+
+  it('completa aleatoriamente formación, titulares, suplentes y comportamientos', () => {
+    const alCambiar = vi.fn();
+    render(
+      <SelectorConvocatoria jugadores={jugadores} comportamientos={comportamientos} alCambiar={alCambiar} />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Completar aleatoriamente' }));
+
+    const convocatoria = alCambiar.mock.lastCall[0];
+    const convocados = convocatoria.jugadores_convocados;
+    const titulares = convocados.filter((jugador) => jugador.rol === 'titular');
+    const suplentes = convocados.filter((jugador) => jugador.rol === 'suplente');
+
+    expect(FORMACIONES.map(({ valor }) => valor)).toContain(convocatoria.formacion_tactica);
+    expect(convocados).toHaveLength(6);
+    expect(new Set(convocados.map(({ id_jugador }) => id_jugador)).size).toBe(6);
+    expect(titulares).toHaveLength(3);
+    expect(titulares.every(({ comportamiento }) => (
+      comportamientos.some((opcion) => opcion.nombre === comportamiento)
+    ))).toBe(true);
+    expect(suplentes).toHaveLength(3);
+  });
+
+  it('deshabilita el autocompletado si no hay comportamientos disponibles', () => {
+    render(<SelectorConvocatoria jugadores={jugadores} comportamientos={[]} />);
+
+    expect(screen.getByRole('button', { name: 'Completar aleatoriamente' })).toBeDisabled();
   });
 
   it('no deja elegir dos veces al mismo jugador', () => {

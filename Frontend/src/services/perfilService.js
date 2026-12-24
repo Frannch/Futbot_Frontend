@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env?.VITE_API_URL ?? 'http://127.0.0.1:8000';
+export const BACKEND_ORIGIN = import.meta.env?.VITE_API_URL ?? 'http://127.0.0.1:8000';
 export const PERFIL_MOCK_ACTIVO = import.meta.env?.VITE_MOCK_PERFIL === 'false'; //cambiar a true para testear manualmente
 
 import {
@@ -22,7 +22,7 @@ export async function obtenerPerfil(id, token = localStorage.getItem('token')) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const respuesta = await fetch(`${BASE_URL}/api/users/${id}`, { headers });
+  const respuesta = await fetch(`${BACKEND_ORIGIN}/api/users/${id}`, { headers });
   const datos = await respuesta.json().catch(() => ({}));
 
   if (!respuesta.ok) {
@@ -57,7 +57,7 @@ export async function actualizarPerfil( //TODO cambiar en ticket KAN-127
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const respuesta = await fetch(`${BASE_URL}/api/users/${id}`, {
+  const respuesta = await fetch(`${BACKEND_ORIGIN}/api/users/${id}`, {
     method: 'PATCH',
     headers,
     body: JSON.stringify(datosUsuario),

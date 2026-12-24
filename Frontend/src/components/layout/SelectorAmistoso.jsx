@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { generarConvocatoriaAleatoria } from '../../core/utils/convocatoria.js';
 
 export const FORMACIONES = [
   { valor: 1, etiqueta: 'Equilibrada' },
@@ -101,6 +102,20 @@ function SelectorConvocatoria({
     emitir(titulares, nuevosSuplentes, formacion);
   };
 
+  const completarAleatoriamente = () => {
+    const aleatoria = generarConvocatoriaAleatoria(jugadores, comportamientos, FORMACIONES);
+    if (!aleatoria) return;
+
+    const nuevosSuplentes = aleatoria.suplentes.map((id_jugador) => ({
+      id_jugador,
+      comportamiento: ''
+    }));
+    setFormacion(aleatoria.formacion);
+    setTitulares(aleatoria.titulares);
+    setSuplentes(nuevosSuplentes);
+    emitir(aleatoria.titulares, nuevosSuplentes, aleatoria.formacion);
+  };
+
   const elegidos = new Set([
     ...titulares.map((titular) => titular.id_jugador),
     ...suplentes.map((suplente) => suplente.id_jugador)
@@ -167,6 +182,16 @@ function SelectorConvocatoria({
                 <option key={formacionDisponible.valor} value={formacionDisponible.valor}>{formacionDisponible.etiqueta}</option>
               ))}
             </select>
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={completarAleatoriamente}
+              disabled={comportamientos.length === 0 || enviando}
+              className="rounded border border-green-400 px-4 py-2 text-sm font-semibold text-green-300 transition-colors hover:bg-green-400 hover:text-[#0d1b13] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Completar aleatoriamente
+            </button>
           </div>
 
           <fieldset>

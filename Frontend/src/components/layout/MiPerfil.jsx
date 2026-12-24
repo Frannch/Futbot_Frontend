@@ -6,8 +6,30 @@ import {
   obtenerPerfil,
   obtenerIdUsuarioActual,
   obtenerTokenUsuarioActual,
+  BACKEND_ORIGIN,
   PERFIL_MOCK_ACTIVO,
 } from '../../services/perfilService.js';
+
+function AvatarPerfil({ username, avatarUrl }) {
+  const [srcFallido, setSrcFallido] = useState('');
+  const src = avatarUrl ? new URL(avatarUrl, BACKEND_ORIGIN).href : '';
+  const inicial = username.trim().charAt(0).toUpperCase();
+
+  return (
+    <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-gray-600 bg-[#0d1b13] text-4xl font-bold text-gray-300">
+      {src && srcFallido !== src ? (
+        <img
+          src={src}
+          alt={`Foto de ${username}`}
+          className="h-full w-full object-cover"
+          onError={() => setSrcFallido(src)}
+        />
+      ) : (
+        <span aria-label={`Inicial de ${username}`}>{inicial}</span>
+      )}
+    </div>
+  );
+}
 
 function MiPerfil({
   abierto = true,
@@ -72,7 +94,9 @@ function MiPerfil({
           id: datos.id ?? userId,
           username: datos.username ?? datos.nombre_usuario ?? datos.nombre ?? '', //TODO reemplazar al tener endpoint implemetnado
           email: datos.email ?? datos.mail ?? datos.correo ?? '',
-          avatar_url: datos.avatar_url ?? datos.avatar ?? datos.foto ?? datos.photo ?? '', //TODO evaluar si es necesario formatear/si se envia foto
+          avatar_url: datos.club_photo === undefined
+            ? datos.avatar_url ?? datos.avatar ?? datos.foto ?? datos.photo ?? ''
+            : datos.club_photo ?? '',
         };
 
         setUsuario(perfilFormateado);
@@ -172,12 +196,7 @@ function MiPerfil({
       {/* Vista de Datos y Edición */}
       {!cargando && usuario && (
         <div className="flex flex-col items-center">
-          <div
-            className="flex h-24 w-24 items-center justify-center rounded-full border border-gray-600 bg-[#0d1b13] text-4xl font-bold text-gray-300"
-            aria-label={`Inicial de ${usuario.username}`}
-          >
-            {usuario.username.trim().charAt(0).toUpperCase()}
-          </div>
+          <AvatarPerfil username={usuario.username} avatarUrl={usuario.avatar_url} />
 
           {!modoEdicion ? (
             /* Modo Lectura */
