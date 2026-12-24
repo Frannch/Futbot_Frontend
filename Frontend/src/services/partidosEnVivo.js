@@ -1,4 +1,5 @@
-const URL_BASE = 'ws://localhost:8000';
+import { crearSocket } from '../core/api/socketClient.js';
+
 const TIPOS_ESTADO_PARTIDO = new Set([
   'PARTIDO_INICIAL',
   'PARTIDO_ESTADO',
@@ -185,8 +186,9 @@ export function crearServicioPartidosEnVivo(token, callbacks = {}) {
     if (!idPartido || socketsPartidos.has(clave) || idsConectando.has(clave) || cerrado) return;
 
     idsConectando.add(clave);
-    const socket = new WebSocket(
-      `${URL_BASE}/websocket/partidos/${encodeURIComponent(idPartido)}?token=${encodeURIComponent(token)}`
+    const socket = crearSocket(
+      `/websocket/partidos/${encodeURIComponent(idPartido)}`,
+      { token },
     );
     socketsPartidos.set(clave, socket);
 
@@ -252,9 +254,7 @@ export function crearServicioPartidosEnVivo(token, callbacks = {}) {
     };
   };
 
-  socketListado = new WebSocket(
-    `${URL_BASE}/websocket/partidos-en-vivo?token=${encodeURIComponent(token)}`
-  );
+  socketListado = crearSocket('/websocket/partidos-en-vivo', { token });
 
   socketListado.onopen = () => callbacks.onConectado?.();
   socketListado.onmessage = (event) => {

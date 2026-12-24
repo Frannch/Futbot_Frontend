@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { construirUrlSocket, crearSocket } from '../core/api/socketClient.js';
 
 // Estado inicial del partido, usado para normalizar los estados recibidos del backend
 // representa una foto del partido en un momento dado, con la posición de la pelota, jugadores y marcador
@@ -63,13 +64,11 @@ export function construirUrlPartido({
   ticks = 600,
   seed = 0,
 }) {
-  const url = new URL(
-    `${wsBaseUrl.replace(/\/$/, '')}/ws/partido/${encodeURIComponent(clubLocalId)}/${encodeURIComponent(clubVisitanteId)}`,
+  return construirUrlSocket(
+    `/ws/partido/${encodeURIComponent(clubLocalId)}/${encodeURIComponent(clubVisitanteId)}`,
+    { token, ticks, seed },
+    wsBaseUrl,
   );
-  url.searchParams.set('token',token);
-  url.searchParams.set('ticks', String(ticks));
-  url.searchParams.set('seed', String(seed));
-  return url.toString();
 }
 
 // usePartidoWebSocket maneja la conexión a un partido en tiempo real mediante websocket
@@ -99,7 +98,11 @@ export function usePartidoWebSocket({ clubLocalId, clubVisitanteId, token, wsBas
 
     // Abre la conexión al websocket del partido
     try {
-      socket = new WebSocket(construirUrlPartido({ clubLocalId, clubVisitanteId, token, wsBaseUrl, ticks, seed }));
+      socket = crearSocket(
+        `/ws/partido/${encodeURIComponent(clubLocalId)}/${encodeURIComponent(clubVisitanteId)}`,
+        { token, ticks, seed },
+        wsBaseUrl,
+      );
       // Actualizo el estado de conexión si el componente no se ha desmontado
       socket.onopen = () => {
         if (!desmontado) setEstadoConexion('conectado');

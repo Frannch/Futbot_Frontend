@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { crearSocket } from '../core/api/socketClient.js';
 
 const DEMORA_RECONEXION = 3000;
 
@@ -166,8 +167,7 @@ export default function useWebSocketLigas(idLiga = null) {
             const ruta = idLiga == null
                 ? '/ws/ligas'
                 : `/ws/ligas/${encodeURIComponent(idLiga)}`;
-            const url = `ws://localhost:8000${ruta}?token=${encodeURIComponent(token)}`;
-            const socket = new WebSocket(url);
+            const socket = crearSocket(ruta, { token });
             socketRef.current = socket;
 
             // Cuando el socket se abre, se marca el estado como conectando y se limpia cualquier error previo.

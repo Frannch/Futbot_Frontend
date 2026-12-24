@@ -4,7 +4,7 @@
  * @typedef {{ x: number, y: number, vx?: number, vy?: number }} PelotaPartido
  * @typedef {{ id: number, nombre: string, equipo: number, x: number, y: number, cooldown_pateo?: number }} JugadorPartido
  * @typedef {{
-*   tipo: 'ESTADO_PARTIDO',
+*   tipo: 'PARTIDO_ESTADO',
 *   tick: number,
 *   ticks_totales: number,
 *   marcador: [number, number],
@@ -15,7 +15,11 @@
 * }} EstadoPartido
 * @typedef {{ tipo: 'ERROR_PARTIDO', mensaje: string }} ErrorPartido
 * @typedef {{ tipo: 'PARTIDO_FINALIZADO' }} PartidoFinalizado
-* @typedef {EstadoPartido | ErrorPartido | PartidoFinalizado} MensajePartido
+* @typedef {EstadoPartido | InicioPartido | ErrorPartido | PartidoFinalizado} MensajePartido
+* @typedef {{
+*   tipo: 'PARTIDO_INICIAL',
+*   id_partido: number,
+*   puede_dirigir: boolean
+* }} InicioPartido
 */
-
 export {};
