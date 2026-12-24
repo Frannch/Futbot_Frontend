@@ -5,7 +5,7 @@
 
 
 # ⚽ Futbot — Frontend (Juego Asíncrono de Fútbol)
-Aplicación web desarrollada con React, Vite y Tailwind CSS.
+Aplicación web desarrollada con React, Vite y Tailwind CSS.<br>
 ![Estado](https://img.shields.io/badge/estado-refactorizaci%C3%B3n_activa-orange)
 ![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)
