@@ -9,91 +9,6 @@ import {
 import { useWebSocket } from '../../../services/websocket.jsx';
 import { obtenerDatosDireccionLiga } from '../../../services/ligas.js';
 
-const CAMPOS_ID_USUARIO = ['id_usuario', 'usuario_id', 'user_id', 'idUser'];
-const CAMPOS_ID_JUGADOR = ['id_jugador', 'jugador_id', 'player_id'];
-const CAMPOS_ID_DT = [
-  'id_dt',
-  'id_director_tecnico',
-  'id_entrenador',
-  'id_usuario_dt',
-  'id_usuario_entrenador',
-  'director_tecnico_id',
-  'entrenador_id',
-];
-
-function obtenerJugadoresDelPartido(partido) {
-  const colecciones = [
-    partido?.jugadores,
-    partido?.alineacion,
-    partido?.alineaciones,
-    partido?.convocatorias,
-    partido?.convocatoria,
-    partido?.jugadores_local,
-    partido?.jugadores_visitante,
-  ];
-
-  return colecciones.flatMap((coleccion) => {
-    if (Array.isArray(coleccion)) return coleccion;
-    if (coleccion && typeof coleccion === 'object') {
-      return Object.values(coleccion).flatMap((valor) => (
-        Array.isArray(valor) ? valor : []
-      ));
-    }
-    return [];
-  });
-}
-
-function contieneIdDt(valor, idUsuario, vistos = new Set()) {
-  if (!valor || typeof valor !== 'object') return false;
-  if (vistos.has(valor)) return false;
-  vistos.add(valor);
-  if (CAMPOS_ID_DT.some((campo) => String(valor[campo]) === String(idUsuario))) {
-    return true;
-  }
-
-  return Object.entries(valor).some(([clave, contenido]) => {
-    const claveNormalizada = clave.toLowerCase();
-    if (
-      (claveNormalizada.includes('dt') || claveNormalizada.includes('entrenador'))
-      && String(contenido) === String(idUsuario)
-    ) {
-      return true;
-    }
-    return typeof contenido === 'object' && contieneIdDt(contenido, idUsuario, vistos);
-  });
-}
-
-export function usuarioParticipaEnPartido(partido, idUsuario, idClub) {
-  if (!idUsuario && !idClub) return false;
-  const usuario = String(idUsuario);
-  const club = String(idClub);
-
-  if (contieneIdDt(partido, usuario)) return true;
-  const coleccionesPartido = [partido?.clubes, partido?.convocatorias, partido?.alineaciones];
-  if (coleccionesPartido.some((coleccion) => contieneIdDt(coleccion, usuario))) {
-    return true;
-  }
-
-  const clubes = [
-    partido?.club_local,
-    partido?.club_visitante,
-    partido?.clubes?.local,
-    partido?.clubes?.visitante,
-  ];
-  if (idClub && clubes.some((equipo) => (
-    equipo && String(equipo.id_club ?? equipo.id ?? equipo.club_id) === club
-  ))) {
-    return true;
-  }
-
-  if (!idUsuario) return false;
-  return obtenerJugadoresDelPartido(partido).some((jugador) => (
-    CAMPOS_ID_USUARIO.some((campo) => String(jugador?.[campo]) === usuario)
-    || CAMPOS_ID_JUGADOR.some((campo) => String(jugador?.[campo]) === usuario)
-    || String(jugador?.id) === usuario
-  ));
-}
-
 function obtenerConvocatoria(partido) {
   if (Array.isArray(partido?.convocatoria)) return partido.convocatoria;
   if (Array.isArray(partido?.alineacion)) return partido.alineacion;
@@ -123,9 +38,9 @@ function obtenerConvocatoria(partido) {
   });
 }
 
-function PartidoCard({ partido, idUsuario, idClub, puedeDirigirAmistoso = false }) {
+function PartidoCard({ partido, puedeDirigirAmistoso = false }) {
   const marcador = partido.marcador || [0, 0];
-  const puedeDirigir = usuarioParticipaEnPartido(partido, idUsuario, idClub);
+  const puedeDirigir = partido.puede_dirigir === true;
   const estiloBoton = puedeDirigir
     ? 'border-orange-300 text-orange-200 hover:bg-orange-300 hover:text-slate-950'
     : 'border-cyan-400 text-cyan-300 hover:bg-cyan-400 hover:text-slate-950';
@@ -180,8 +95,6 @@ export default function PartidosEnVivo({ cambiarPantalla, cerrarSesion }) {
   const [datosDireccion, setDatosDireccion] = useState(null);
   const datosDireccionCacheRef = useRef(new Map());
   const cargasDireccionRef = useRef(new Set());
-  const idUsuario = localStorage.getItem('userId');
-  const idClub = localStorage.getItem('clubId');
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -253,11 +166,7 @@ export default function PartidosEnVivo({ cambiarPantalla, cerrarSesion }) {
     let cancelado = false;
     const cargarDatosDireccion = async () => {
       const idLiga = partidoEspectado?.id_liga;
-      if (!idLiga || !usuarioParticipaEnPartido(
-          partidoEspectado,
-          localStorage.getItem('userId'),
-          localStorage.getItem('clubId'),
-        )) {
+      if (!idLiga || partidoEspectado.puede_dirigir !== true) {
         setDatosDireccion(null);
         return;
       }
@@ -289,14 +198,14 @@ export default function PartidosEnVivo({ cambiarPantalla, cerrarSesion }) {
     return () => {
       cancelado = true;
     };
-  }, [partidoEspectado?.id_liga, partidoEspectado?.id_partido]);
+  }, [
+    partidoEspectado?.id_liga,
+    partidoEspectado?.id_partido,
+    partidoEspectado?.puede_dirigir,
+  ]);
 
   if (partidoEspectado) {
-    const puedeControlar = usuarioParticipaEnPartido(
-      partidoEspectado,
-      localStorage.getItem('userId'),
-      localStorage.getItem('clubId'),
-    );
+    const puedeControlar = partidoEspectado.puede_dirigir === true;
     const idPartido = partidoEspectado.id_partido;
 
     return (
@@ -363,11 +272,9 @@ export default function PartidosEnVivo({ cambiarPantalla, cerrarSesion }) {
                   }
                 },
               }}
-              idUsuario={idUsuario}
-              idClub={idClub}
               puedeDirigirAmistoso={
                 String(partido.id_partido) === String(partidoAmistosoId)
-                && usuarioParticipaEnPartido(partido, idUsuario, idClub)
+                && partido.puede_dirigir === true
               }
             />
           ))}
